@@ -5,7 +5,6 @@ import { storageService } from '../services/storageService';
 import { 
   Users, 
   Bell, 
-  Cloud, 
   Download, 
   Upload, 
   RotateCcw, 
@@ -26,10 +25,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [coupleCode, setCoupleCode] = useState(settings.coupleCode || 'mattia-alessia-2026');
   const [partner1, setPartner1] = useState(settings.partner1Name);
   const [partner2, setPartner2] = useState(settings.partner2Name);
-  const [showFirebaseModal, setShowFirebaseModal] = useState(false);
-  const [firebaseJson, setFirebaseJson] = useState(
-    settings.firebaseConfig ? JSON.stringify(settings.firebaseConfig, null, 2) : ''
-  );
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [notificationStatus, setNotificationStatus] = useState<NotificationPermission>(
     notificationService.getPermissionStatus()
@@ -41,7 +36,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       ...settings,
       partner1Name: partner1.trim() || 'Mattia',
       partner2Name: partner2.trim() || 'Alessia',
-      coupleCode: coupleCode.trim().toLowerCase() || 'mattia-alessia',
+      coupleCode: coupleCode.trim().toLowerCase() || 'mattia-alessia-2026',
     });
     setSaveSuccess(true);
     setTimeout(() => setSaveSuccess(false), 2500);
@@ -83,23 +78,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       }
     };
     reader.readAsText(file);
-  };
-
-  const handleSaveFirebase = () => {
-    try {
-      if (!firebaseJson.trim()) {
-        onUpdateSettings({ ...settings, firebaseConfig: undefined });
-        setShowFirebaseModal(false);
-        return;
-      }
-      const parsed = JSON.parse(firebaseJson);
-      onUpdateSettings({ ...settings, firebaseConfig: parsed });
-      setShowFirebaseModal(false);
-      alert('Configurazione Firebase salvata! Il database cloud è attivo.');
-      window.location.reload();
-    } catch {
-      alert('JSON di Firebase non valido. Incolla l\'oggetto firebaseConfig completo della console Firebase.');
-    }
   };
 
   const handleReset = () => {
@@ -233,68 +211,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         )}
       </div>
 
-      {/* 3. SINCRONIZZAZIONE FIREBASE FIRESTORE CLOUD */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-card space-y-3">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-              <Cloud className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                Database Realtime (Firebase Cloud)
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Sincronizza in tempo reale tra i due telefoni con Firestore
-              </p>
-            </div>
-          </div>
-
-          <button
-            onClick={() => setShowFirebaseModal(!showFirebaseModal)}
-            className="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-xs font-bold hover:bg-blue-100 transition-colors"
-          >
-            {settings.firebaseConfig ? 'Modifica Config' : 'Configura Cloud'}
-          </button>
-        </div>
-
-        <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-          L'app funziona già al 100% offline con memoria locale. Per sincronizzare live i dati tra due diversi telefoni ovunque voi siate, basta incollare la configurazione di un progetto Firebase (gratuito).
-        </p>
-
-        {showFirebaseModal && (
-          <div className="mt-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-              Incolla JSON configurazione Firebase (firebaseConfig)
-            </label>
-            <textarea
-              rows={5}
-              value={firebaseJson}
-              onChange={(e) => setFirebaseJson(e.target.value)}
-              placeholder={`{\n  "apiKey": "AIzaSy...",\n  "authDomain": "...",\n  "projectId": "...",\n  "appId": "..."\n}`}
-              className="w-full px-3 py-2 rounded-xl font-mono text-[11px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:outline-none"
-            />
-            <div className="flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setShowFirebaseModal(false)}
-                className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
-              >
-                Annulla
-              </button>
-              <button
-                type="button"
-                onClick={handleSaveFirebase}
-                className="px-4 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold shadow-sm"
-              >
-                Salva & Attiva Cloud
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* 4. BACKUP, CONDIVISIONE & RESET */}
+      {/* 3. BACKUP, CONDIVISIONE & RESET */}
       <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-card space-y-4">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 flex items-center justify-center">
