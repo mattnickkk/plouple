@@ -1,6 +1,7 @@
 import type { Activity, CoupleSettings } from '../types';
 import { INITIAL_ACTIVITIES, INITIAL_SETTINGS } from '../utils/initialData';
 import { firebaseService } from './firebaseService';
+import { DEFAULT_FIREBASE_CONFIG } from './firebaseConfig';
 
 const ACTIVITIES_STORAGE_KEY = 'plouple_activities_v1';
 const SETTINGS_STORAGE_KEY = 'plouple_settings_v1';
@@ -207,7 +208,7 @@ export class StorageService {
     const envConfig = this.getEnvFirebaseConfig();
     const configToUse = (settings.firebaseConfig && settings.firebaseConfig.apiKey) 
       ? (settings.firebaseConfig as unknown as Record<string, string>) 
-      : envConfig;
+      : (envConfig || DEFAULT_FIREBASE_CONFIG);
 
     const coupleCodeToUse = this.getEffectiveCoupleCode();
 

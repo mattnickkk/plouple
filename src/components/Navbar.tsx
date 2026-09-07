@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import type { Assignee, CoupleSettings } from '../types';
 import { ASSIGNEE_CONFIG } from '../utils/constants';
 import { 
@@ -24,7 +24,15 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenSearch,
   hasActiveFilters
 }) => {
-  const isCloudActive = firebaseService.isConfigured();
+  const [isCloudActive, setIsCloudActive] = useState(() => firebaseService.isConfigured());
+
+  useEffect(() => {
+    setIsCloudActive(firebaseService.isConfigured());
+    const interval = setInterval(() => {
+      setIsCloudActive(firebaseService.isConfigured());
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
 
   const toggleDarkMode = () => {
     const newMode = !settings.isDarkMode;
