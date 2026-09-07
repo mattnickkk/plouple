@@ -7,9 +7,11 @@ import {
   Sun, 
   Search, 
   Wifi,
-  CloudCheck
+  CloudCheck,
+  RefreshCw
 } from 'lucide-react';
 import { firebaseService } from '../services/firebaseService';
+import type { SyncStatus } from '../services/firebaseService';
 
 interface NavbarProps {
   settings: CoupleSettings;
@@ -24,14 +26,13 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenSearch,
   hasActiveFilters
 }) => {
-  const [isCloudActive, setIsCloudActive] = useState(() => firebaseService.isConfigured());
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>(() => firebaseService.getSyncStatus());
 
   useEffect(() => {
-    setIsCloudActive(firebaseService.isConfigured());
-    const interval = setInterval(() => {
-      setIsCloudActive(firebaseService.isConfigured());
-    }, 1000);
-    return () => clearInterval(interval);
+    const unsub = firebaseService.onStatusChange((status) => {
+      setSyncStatus(status);
+    });
+    return () => unsub();
   }, []);
 
   const toggleDarkMode = () => {
@@ -63,12 +64,24 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span className="truncate">{settings.partner1Name}</span>
               <span className="text-rose-500">❤</span>
               <span className="truncate">{settings.partner2Name}</span>
-              {isCloudActive ? (
-                <span className="inline-flex items-center gap-0.5 text-[9px] sm:text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold ml-0.5 flex-shrink-0">
+              {syncStatus === 'connected' && (
+                <span 
+                  className="inline-flex items-center gap-0.5 text-[9px] sm:text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold ml-0.5 flex-shrink-0"
+                  title={`Sincronizzazione cloud attiva sul codice: ${settings.coupleCode || 'mattia-alessia-2026'}`}
+                >
                   <CloudCheck className="w-3 h-3" /> <span className="hidden xs:inline">Sync Live</span>
                 </span>
-              ) : (
-                <span className="inline-flex items-center gap-0.5 text-[9px] sm:text-[10px] text-slate-400 ml-0.5 flex-shrink-0">
+              )}
+              {syncStatus === 'syncing' && (
+                <span className="inline-flex items-center gap-0.5 text-[9px] sm:text-[10px] text-blue-600 dark:text-blue-400 font-semibold ml-0.5 flex-shrink-0">
+                  <RefreshCw className="w-2.5 h-2.5 animate-spin" /> <span className="hidden xs:inline">Sync...</span>
+                </span>
+              )}
+              {(syncStatus === 'offline' || syncStatus === 'error') && (
+                <span 
+                  className="inline-flex items-center gap-0.5 text-[9px] sm:text-[10px] text-slate-400 ml-0.5 flex-shrink-0"
+                  title="Modalità offline / riconnessione"
+                >
                   <Wifi className="w-2.5 h-2.5" /> <span className="hidden xs:inline">Locale</span>
                 </span>
               )}

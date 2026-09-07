@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import type { CoupleSettings } from '../types';
 import { notificationService } from '../services/notificationService';
 import { storageService } from '../services/storageService';
+import { firebaseService } from '../services/firebaseService';
+import type { SyncStatus } from '../services/firebaseService';
 import { 
   Users, 
   Bell, 
@@ -10,7 +12,10 @@ import {
   RotateCcw, 
   Check, 
   ShieldCheck,
-  Key
+  Key,
+  CloudCheck,
+  RefreshCw,
+  Wifi
 } from 'lucide-react';
 
 interface SettingsViewProps {
@@ -26,9 +31,37 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [partner1, setPartner1] = useState(settings.partner1Name);
   const [partner2, setPartner2] = useState(settings.partner2Name);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>(() => firebaseService.getSyncStatus());
+  const [isSyncingNow, setIsSyncingNow] = useState(false);
+  const [syncFeedback, setSyncFeedback] = useState<string | null>(null);
   const [notificationStatus, setNotificationStatus] = useState<NotificationPermission>(
     notificationService.getPermissionStatus()
   );
+
+  useEffect(() => {
+    const unsub = firebaseService.onStatusChange((status) => {
+      setSyncStatus(status);
+    });
+    return () => unsub();
+  }, []);
+
+  const handleForceSync = async () => {
+    setIsSyncingNow(true);
+    setSyncFeedback(null);
+    try {
+      const ok = await storageService.forceCloudSync();
+      if (ok) {
+        setSyncFeedback('Tutte le attività sono state sincronizzate sul cloud!');
+      } else {
+        setSyncFeedback('Errore di connessione. Verifica la connessione internet.');
+      }
+    } catch {
+      setSyncFeedback('Errore durante la sincronizzazione.');
+    } finally {
+      setIsSyncingNow(false);
+      setTimeout(() => setSyncFeedback(null), 3500);
+    }
+  };
 
   const handleSaveProfiles = (e: React.FormEvent) => {
     e.preventDefault();
@@ -147,6 +180,55 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               Condividi questo codice con il tuo partner per sincronizzare le attività sullo stesso canale.
             </p>
           </div>
+
+          {/* Box Stato Sincronizzazione Live & Sync manuale */}
+          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              {syncStatus === 'connected' && (
+                <div className="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
+                  <CloudCheck className="w-4 h-4" />
+                </div>
+              )}
+              {syncStatus === 'syncing' && (
+                <div className="w-8 h-8 rounded-xl bg-blue-100 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center flex-shrink-0">
+                  <RefreshCw className="w-4 h-4 animate-spin" />
+                </div>
+              )}
+              {(syncStatus === 'offline' || syncStatus === 'error') && (
+                <div className="w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center flex-shrink-0">
+                  <Wifi className="w-4 h-4" />
+                </div>
+              )}
+              <div>
+                <p className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                  <span>Cloud Condiviso:</span>
+                  {syncStatus === 'connected' && <span className="text-emerald-600 dark:text-emerald-400 font-bold">Attivo e Connesso</span>}
+                  {syncStatus === 'syncing' && <span className="text-blue-600 dark:text-blue-400 font-bold">In sincronizzazione...</span>}
+                  {syncStatus === 'offline' && <span className="text-slate-500 font-bold">Offline</span>}
+                  {syncStatus === 'error' && <span className="text-amber-600 font-bold">Riconnessione in corso...</span>}
+                </p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Canale: <span className="font-mono font-semibold text-purple-600 dark:text-purple-400">{settings.coupleCode || 'mattia-alessia-2026'}</span>
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleForceSync}
+              disabled={isSyncingNow}
+              className="w-full sm:w-auto px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isSyncingNow ? 'animate-spin text-purple-600' : ''}`} />
+              <span>{isSyncingNow ? 'Sincronizzo...' : 'Sincronizza subito'}</span>
+            </button>
+          </div>
+
+          {syncFeedback && (
+            <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 p-2.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60">
+              ✓ {syncFeedback}
+            </p>
+          )}
 
           <div className="flex items-center justify-between pt-2">
             <button

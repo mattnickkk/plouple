@@ -9,6 +9,7 @@ const SETTINGS_STORAGE_KEY = 'plouple_settings_v1';
 export class StorageService {
   private static instance: StorageService;
   private listeners: Array<() => void> = [];
+  private currentSubscribedCode: string | null = null;
 
   private constructor() {
     this.initFirebaseIfConfigured();
@@ -25,7 +26,13 @@ export class StorageService {
     try {
       const stored = localStorage.getItem(SETTINGS_STORAGE_KEY);
       if (stored) {
-        return { ...INITIAL_SETTINGS, ...JSON.parse(stored) };
+        const parsed: CoupleSettings = { ...INITIAL_SETTINGS, ...JSON.parse(stored) };
+        // Migra vecchi codici coppia o codici vuoti verso il codice condiviso standard
+        if (!parsed.coupleCode || parsed.coupleCode === 'mattia-alessia') {
+          parsed.coupleCode = 'mattia-alessia-2026';
+          localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(parsed));
+        }
+        return parsed;
       }
     } catch (e) {
       console.error('Errore lettura settings:', e);
@@ -35,8 +42,12 @@ export class StorageService {
 
   public saveSettings(settings: CoupleSettings): void {
     try {
+      const oldCode = this.getEffectiveCoupleCode();
       localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
-      if (settings.firebaseConfig) {
+      const newCode = this.getEffectiveCoupleCode();
+
+      // Se il codice spazio di coppia è cambiato, riconnetti il listener cloud
+      if (oldCode !== newCode || !this.currentSubscribedCode) {
         this.initFirebaseIfConfigured();
       }
       this.notify();
@@ -70,20 +81,24 @@ export class StorageService {
   public async saveActivity(activity: Activity): Promise<void> {
     const activities = this.getActivities();
     const index = activities.findIndex(a => a.id === activity.id);
-    let updated: Activity[];
+    const updatedAct: Activity = {
+      ...activity,
+      updatedAt: new Date().toISOString()
+    };
 
+    let updatedList: Activity[];
     if (index >= 0) {
-      updated = [...activities];
-      updated[index] = { ...activity, updatedAt: new Date().toISOString() };
+      updatedList = [...activities];
+      updatedList[index] = updatedAct;
     } else {
-      updated = [activity, ...activities];
+      updatedList = [updatedAct, ...activities];
     }
 
-    this.saveActivitiesLocally(updated);
+    this.saveActivitiesLocally(updatedList);
 
     const effectiveCode = this.getEffectiveCoupleCode();
     if (firebaseService.isConfigured() && effectiveCode) {
-      await firebaseService.syncActivity(effectiveCode, activity);
+      await firebaseService.syncActivity(effectiveCode, updatedAct);
     }
   }
 
@@ -137,6 +152,13 @@ export class StorageService {
     await this.saveActivity(updatedAct);
   }
 
+  public async forceCloudSync(): Promise<boolean> {
+    const effectiveCode = this.getEffectiveCoupleCode();
+    if (!firebaseService.isConfigured() || !effectiveCode) return false;
+    const local = this.getActivities();
+    return await firebaseService.batchSyncActivities(effectiveCode, local);
+  }
+
   public exportDataJson(): string {
     const data = {
       version: '1.0',
@@ -155,6 +177,7 @@ export class StorageService {
         if (data.settings) {
           this.saveSettings({ ...this.getSettings(), ...data.settings });
         }
+        this.forceCloudSync();
         return true;
       }
       return false;
@@ -169,6 +192,7 @@ export class StorageService {
     localStorage.removeItem(SETTINGS_STORAGE_KEY);
     this.saveActivitiesLocally(INITIAL_ACTIVITIES);
     this.saveSettings(INITIAL_SETTINGS);
+    this.forceCloudSync();
   }
 
   public subscribe(listener: () => void): () => void {
@@ -198,7 +222,7 @@ export class StorageService {
     return null;
   }
 
-  private getEffectiveCoupleCode(): string {
+  public getEffectiveCoupleCode(): string {
     const settings = this.getSettings();
     return settings.coupleCode || import.meta.env.VITE_COUPLE_CODE || 'mattia-alessia-2026';
   }
@@ -213,10 +237,18 @@ export class StorageService {
     const coupleCodeToUse = this.getEffectiveCoupleCode();
 
     if (configToUse && configToUse.apiKey) {
-      const success = firebaseService.initialize(configToUse);
-      if (success && coupleCodeToUse) {
-        firebaseService.subscribeToCoupleActivities(coupleCodeToUse, (remoteActivities) => {
-          if (remoteActivities && remoteActivities.length > 0) {
+      const initialized = firebaseService.initialize(configToUse);
+      if (initialized && coupleCodeToUse) {
+        this.currentSubscribedCode = coupleCodeToUse;
+        firebaseService.subscribeToCoupleActivities(coupleCodeToUse, async (remoteActivities, isInitialEmpty) => {
+          if (isInitialEmpty) {
+            // Se il database cloud è vuoto al primo avvio, effettua il seed con le attività locali
+            const localActs = this.getActivities();
+            if (localActs.length > 0) {
+              await firebaseService.batchSyncActivities(coupleCodeToUse, localActs);
+            }
+          } else {
+            // Ricevute attività aggiornate dal cloud (modificate da Mattia o Alessia)
             this.saveActivitiesLocally(remoteActivities);
           }
         });
