@@ -8,10 +8,32 @@
     
     <!-- PWA Settings -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Plouple" />
-    <meta name="theme-color" content="#f8fafc" id="theme-color-meta" />
+    <meta name="theme-color" content="#020617" id="theme-color-meta" />
     <meta name="description" content="Plouple — Calendario e gestore impegni condiviso per Mattia e Alessia" />
+
+    <!-- Script immediato per evitare flash o barra bianca al caricamento -->
+    <script>
+      (function() {
+        try {
+          var stored = localStorage.getItem('plouple_settings_v1');
+          var isDark = stored ? JSON.parse(stored).isDarkMode : false;
+          var root = document.documentElement;
+          if (isDark) {
+            root.classList.add('dark');
+            root.style.backgroundColor = '#020617';
+            var meta = document.getElementById('theme-color-meta');
+            if (meta) meta.setAttribute('content', '#020617');
+          } else {
+            root.classList.remove('dark');
+            root.style.backgroundColor = '#f8fafc';
+            var metaLight = document.getElementById('theme-color-meta');
+            if (metaLight) metaLight.setAttribute('content', '#f8fafc');
+          }
+        } catch (e) {}
+      })();
+    </script>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
