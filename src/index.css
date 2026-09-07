@@ -11,6 +11,13 @@
   html {
     -webkit-tap-highlight-color: transparent;
     scroll-behavior: smooth;
+    background-color: #f8fafc;
+    color-scheme: light;
+  }
+
+  html.dark {
+    background-color: #020617;
+    color-scheme: dark;
   }
 
   body {

@@ -42,12 +42,31 @@ export function App() {
     toggleSubtask,
   } = useActivities();
 
-  // Applica classe dark mode al caricamento
+  // Applica classe dark mode e sincronizza lo status bar del telefono
   useEffect(() => {
-    if (settings.isDarkMode) {
-      document.documentElement.classList.add('dark');
+    const root = document.documentElement;
+    const isDark = settings.isDarkMode;
+
+    if (isDark) {
+      root.classList.add('dark');
+      root.style.backgroundColor = '#020617';
+      document.body.style.backgroundColor = '#020617';
     } else {
-      document.documentElement.classList.remove('dark');
+      root.classList.remove('dark');
+      root.style.backgroundColor = '#f8fafc';
+      document.body.style.backgroundColor = '#f8fafc';
+    }
+
+    // Aggiorna dinamicamente meta theme-color per colorare la barra superiore di iOS e Android
+    const themeMetas = document.querySelectorAll('meta[name="theme-color"]');
+    themeMetas.forEach((meta) => {
+      meta.removeAttribute('media');
+      meta.setAttribute('content', isDark ? '#020617' : '#f8fafc');
+    });
+
+    const statusBarMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+    if (statusBarMeta) {
+      statusBarMeta.setAttribute('content', isDark ? 'black-translucent' : 'default');
     }
   }, [settings.isDarkMode]);
 

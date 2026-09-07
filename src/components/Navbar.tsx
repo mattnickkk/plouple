@@ -35,13 +35,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   }, []);
 
   const toggleDarkMode = () => {
-    const newMode = !settings.isDarkMode;
-    onUpdateSettings({ ...settings, isDarkMode: newMode });
-    if (newMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
+    onUpdateSettings({ ...settings, isDarkMode: !settings.isDarkMode });
   };
 
   const switchUser = (user: Assignee) => {
