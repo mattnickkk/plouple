@@ -104,8 +104,8 @@ export function App() {
         hasActiveFilters={hasActiveFilters}
       />
 
-      {/* Contenuto Principale con Safe Padding per Bottom Bar */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-4 pb-safe">
+      {/* Contenuto Principale con Spazio per Bottom Bar */}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 py-3 sm:py-4 main-bottom-space">
         {/* Banner Installazione PWA per smartphone */}
         <PWAInstallBanner />
 
