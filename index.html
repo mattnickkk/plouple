@@ -8,28 +8,33 @@
     
     <!-- PWA Settings -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" id="status-bar-meta" />
     <meta name="apple-mobile-web-app-title" content="Plouple" />
-    <meta name="theme-color" content="#020617" id="theme-color-meta" />
+    <meta name="theme-color" content="#ffffff" id="theme-color-meta" />
     <meta name="description" content="Plouple — Calendario e gestore impegni condiviso per Mattia e Alessia" />
 
-    <!-- Script immediato per evitare flash o barra bianca al caricamento -->
+    <!-- Script immediato: applica il tema corretto alla status bar prima del render -->
     <script>
       (function() {
         try {
           var stored = localStorage.getItem('plouple_settings_v1');
           var isDark = stored ? JSON.parse(stored).isDarkMode : false;
           var root = document.documentElement;
+          var themeColorMeta = document.getElementById('theme-color-meta');
+          var statusMeta = document.getElementById('status-bar-meta');
+          
           if (isDark) {
             root.classList.add('dark');
-            root.style.backgroundColor = '#020617';
-            var meta = document.getElementById('theme-color-meta');
-            if (meta) meta.setAttribute('content', '#020617');
+            root.style.colorScheme = 'dark';
+            root.style.backgroundColor = '#0f172a';
+            if (themeColorMeta) themeColorMeta.setAttribute('content', '#0f172a');
+            if (statusMeta) statusMeta.setAttribute('content', 'black-translucent');
           } else {
             root.classList.remove('dark');
-            root.style.backgroundColor = '#f8fafc';
-            var metaLight = document.getElementById('theme-color-meta');
-            if (metaLight) metaLight.setAttribute('content', '#f8fafc');
+            root.style.colorScheme = 'light';
+            root.style.backgroundColor = '#ffffff';
+            if (themeColorMeta) themeColorMeta.setAttribute('content', '#ffffff');
+            if (statusMeta) statusMeta.setAttribute('content', 'default');
           }
         } catch (e) {}
       })();
