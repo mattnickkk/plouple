@@ -27,7 +27,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 glass border-t border-slate-200/80 dark:border-slate-800/80 transition-colors pb-safe">
+    <nav className="bottom-nav-fixed glass border-t border-slate-200/80 dark:border-slate-800/80 pb-safe">
       <div className="max-w-md mx-auto px-6 h-16 flex items-center justify-between relative">
         {tabs.slice(0, 2).map((tab) => {
           const Icon = tab.icon;
