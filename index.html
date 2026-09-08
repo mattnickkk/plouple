@@ -1,54 +1,60 @@
 <!doctype html>
 <html lang="it">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    
-    <!-- PWA Settings -->
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" id="status-bar-meta" />
-    <meta name="apple-mobile-web-app-title" content="Plouple" />
-    <meta name="theme-color" content="#ffffff" id="theme-color-meta" />
-    <meta name="description" content="Plouple — Calendario e gestore impegni condiviso per Mattia e Alessia" />
 
-    <!-- Script immediato: applica il tema corretto alla status bar prima del render -->
-    <script>
-      (function() {
-        try {
-          var stored = localStorage.getItem('plouple_settings_v1');
-          var isDark = stored ? JSON.parse(stored).isDarkMode : false;
-          var root = document.documentElement;
-          var themeColorMeta = document.getElementById('theme-color-meta');
-          var statusMeta = document.getElementById('status-bar-meta');
-          
-          if (isDark) {
-            root.classList.add('dark');
-            root.style.colorScheme = 'dark';
-            root.style.backgroundColor = '#0f172a';
-            if (themeColorMeta) themeColorMeta.setAttribute('content', '#0f172a');
-            if (statusMeta) statusMeta.setAttribute('content', 'black-translucent');
-          } else {
-            root.classList.remove('dark');
-            root.style.colorScheme = 'light';
-            root.style.backgroundColor = '#ffffff';
-            if (themeColorMeta) themeColorMeta.setAttribute('content', '#ffffff');
-            if (statusMeta) statusMeta.setAttribute('content', 'default');
-          }
-        } catch (e) {}
-      })();
-    </script>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- PWA Settings -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" id="status-bar-meta" />
+  <meta name="apple-mobile-web-app-title" content="Plouple" />
+  <meta name="theme-color" content="#ffffff" id="theme-color-meta" />
+  <meta name="description" content="Plouple — Calendario e gestore impegni condiviso per Mattia e Alessia" />
 
-    <title>Plouple — Calendario di Coppia</title>
-  </head>
-  <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-purple-500 selection:text-white min-h-screen">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+  <!-- Script immediato: applica il tema corretto alla status bar prima del render -->
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem('plouple_settings_v1');
+        var isDark = stored ? JSON.parse(stored).isDarkMode : false;
+        var root = document.documentElement;
+        var themeColorMeta = document.getElementById('theme-color-meta');
+        var statusMeta = document.getElementById('status-bar-meta');
+
+        if (isDark) {
+          root.classList.add('dark');
+          root.style.colorScheme = 'dark';
+          root.style.backgroundColor = '#0f172a';
+          if (themeColorMeta) themeColorMeta.setAttribute('content', '#0f172a');
+          if (statusMeta) statusMeta.setAttribute('content', 'black-translucent');
+        } else {
+          root.classList.remove('dark');
+          root.style.colorScheme = 'light';
+          root.style.backgroundColor = '#ffffff';
+          if (themeColorMeta) themeColorMeta.setAttribute('content', '#ffffff');
+          if (statusMeta) statusMeta.setAttribute('content', 'default');
+        }
+      } catch (e) { }
+    })();
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <title>Plouple — Calendario di Coppia</title>
+</head>
+
+<body
+  class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-purple-500 selection:text-white min-h-screen">
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
 </html>
