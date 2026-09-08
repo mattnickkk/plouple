@@ -32,7 +32,7 @@ export interface Activity {
   endTime?: string; // Formato HH:mm
   isAllDay: boolean;
   assignee: Assignee;
-  category: ActivityCategory;
+  category?: ActivityCategory;
   status: ActivityStatus;
   priority: ActivityPriority;
   recurrence: RecurrenceFrequency;

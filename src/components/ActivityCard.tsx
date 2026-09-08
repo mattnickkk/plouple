@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Activity } from '../types';
-import { ASSIGNEE_CONFIG, CATEGORIES } from '../utils/constants';
+import { ASSIGNEE_CONFIG } from '../utils/constants';
 import { formatDateFriendly, isActivityPastDue } from '../utils/dateUtils';
 import { 
   Check, 
@@ -37,7 +37,6 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({
   const [showMenu, setShowMenu] = useState(false);
 
   const assigneeCfg = ASSIGNEE_CONFIG[activity.assignee];
-  const categoryCfg = CATEGORIES[activity.category] || CATEGORIES.other;
   const isPastDue = isActivityPastDue(activity);
   const isDone = activity.status === 'completed';
 
@@ -123,7 +122,7 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({
               </p>
             )}
 
-            {/* Chip e Metadati: Data, Categoria, Assegnatario, Priorità */}
+            {/* Chip e Metadati: Assegnatario, Data/Ora, Ricorrenza, Priorità */}
             <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
               {/* Badge Assegnatario */}
               <span className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md ${assigneeCfg.badgeBg}`}>
@@ -141,11 +140,6 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({
                 {activity.time ? <Clock className="w-3 h-3" /> : <Calendar className="w-3 h-3" />}
                 {formatDateFriendly(activity.date, activity.time)}
                 {isPastDue && <AlertCircle className="w-3 h-3 text-rose-500 ml-0.5" />}
-              </span>
-
-              {/* Categoria */}
-              <span className={`inline-flex items-center text-[11px] font-medium px-2 py-0.5 rounded-md border ${categoryCfg.bgLight}`}>
-                {categoryCfg.label}
               </span>
 
               {/* Ricorrenza */}

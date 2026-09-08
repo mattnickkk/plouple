@@ -112,7 +112,6 @@ export function App() {
   const hasActiveFilters = Boolean(
     (filters.searchQuery && filters.searchQuery.trim() !== '') ||
     (filters.assignee && filters.assignee !== 'all') ||
-    (filters.category && filters.category !== 'all') ||
     (filters.status && filters.status !== 'all')
   );
 
@@ -138,7 +137,7 @@ export function App() {
               Filtri attivi: {filteredActivities.length} impegni trovati
             </span>
             <button
-              onClick={() => setFilters({ searchQuery: '', assignee: 'all', category: 'all', status: 'all' })}
+              onClick={() => setFilters({ searchQuery: '', assignee: 'all', status: 'all' })}
               className="text-purple-700 dark:text-purple-300 font-bold flex items-center gap-1 hover:underline flex-shrink-0"
             >
               <FilterX className="w-3.5 h-3.5" />
@@ -222,7 +221,7 @@ export function App() {
         currentTab={currentTab}
         onSelectTab={(tab) => {
           if (hasActiveFilters) {
-            setFilters({ searchQuery: '', assignee: 'all', category: 'all', status: 'all' });
+            setFilters({ searchQuery: '', assignee: 'all', status: 'all' });
           }
           setCurrentTab(tab);
         }}

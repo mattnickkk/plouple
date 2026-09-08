@@ -1,7 +1,7 @@
 import React from 'react';
-import type { Assignee, ActivityCategory, ActivityStatus } from '../types';
+import type { Assignee, ActivityStatus } from '../types';
 import type { ActivityFilterOptions } from '../hooks/useActivities';
-import { ASSIGNEE_CONFIG, CATEGORIES } from '../utils/constants';
+import { ASSIGNEE_CONFIG } from '../utils/constants';
 import { X, Search, RotateCcw } from 'lucide-react';
 
 interface FiltersModalProps {
@@ -23,7 +23,6 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
     onUpdateFilters({
       searchQuery: '',
       assignee: 'all',
-      category: 'all',
       status: 'all',
     });
   };
@@ -130,44 +129,7 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
             </div>
           </div>
 
-          {/* Categoria */}
-          <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1.5">
-              Categoria
-            </label>
-            <div className="flex flex-wrap gap-1.5">
-              <button
-                type="button"
-                onClick={() => onUpdateFilters({ ...filters, category: 'all' })}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition-all ${
-                  filters.category === 'all'
-                    ? 'bg-purple-600 text-white border-purple-600'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-transparent'
-                }`}
-              >
-                Tutte
-              </button>
-              {(Object.keys(CATEGORIES) as ActivityCategory[]).map((catKey) => {
-                const cat = CATEGORIES[catKey];
-                const isSelected = filters.category === catKey;
-                return (
-                  <button
-                    key={catKey}
-                    type="button"
-                    onClick={() => onUpdateFilters({ ...filters, category: catKey })}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-all flex items-center gap-1 ${
-                      isSelected
-                        ? `${cat.bgLight} font-bold ring-2 ring-purple-500`
-                        : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                    }`}
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: cat.color }} />
-                    <span>{cat.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+
         </div>
 
         {/* Footer */}

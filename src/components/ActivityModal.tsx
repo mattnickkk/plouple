@@ -2,12 +2,11 @@ import React, { useState, useEffect } from 'react';
 import type { 
   Activity, 
   Assignee, 
-  ActivityCategory, 
   ActivityPriority, 
   RecurrenceFrequency,
   SubTask 
 } from '../types';
-import { ASSIGNEE_CONFIG, CATEGORIES } from '../utils/constants';
+import { ASSIGNEE_CONFIG } from '../utils/constants';
 import { 
   X, 
   ListPlus, 
@@ -41,7 +40,6 @@ export const ActivityModal: React.FC<ActivityModalProps> = ({
   const [endTime, setEndTime] = useState('');
   const [isAllDay, setIsAllDay] = useState(false);
   const [assignee, setAssignee] = useState<Assignee>(defaultAssignee);
-  const [category, setCategory] = useState<ActivityCategory>('home');
   const [priority, setPriority] = useState<ActivityPriority>('medium');
   const [recurrence, setRecurrence] = useState<RecurrenceFrequency>('none');
   const [reminderMinutes, setReminderMinutes] = useState<number>(15);
@@ -58,7 +56,6 @@ export const ActivityModal: React.FC<ActivityModalProps> = ({
       setEndTime(initialActivity.endTime || '');
       setIsAllDay(initialActivity.isAllDay);
       setAssignee(initialActivity.assignee);
-      setCategory(initialActivity.category);
       setPriority(initialActivity.priority);
       setRecurrence(initialActivity.recurrence);
       setReminderMinutes(initialActivity.reminderMinutes ?? 15);
@@ -71,7 +68,6 @@ export const ActivityModal: React.FC<ActivityModalProps> = ({
       setEndTime('');
       setIsAllDay(false);
       setAssignee(defaultAssignee);
-      setCategory('home');
       setPriority('medium');
       setRecurrence('none');
       setReminderMinutes(15);
@@ -113,7 +109,7 @@ export const ActivityModal: React.FC<ActivityModalProps> = ({
       endTime: isAllDay || !endTime ? undefined : endTime,
       isAllDay,
       assignee,
-      category,
+      category: initialActivity?.category,
       status: initialActivity ? initialActivity.status : 'todo',
       priority,
       recurrence,
@@ -289,38 +285,7 @@ export const ActivityModal: React.FC<ActivityModalProps> = ({
             </div>
           </div>
 
-          {/* 4. CATEGORIA */}
-          <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
-              Categoria
-            </label>
-            <div className="flex flex-wrap gap-1.5">
-              {(Object.keys(CATEGORIES) as ActivityCategory[]).map((catKey) => {
-                const cat = CATEGORIES[catKey];
-                const isSelected = category === catKey;
-                return (
-                  <button
-                    key={catKey}
-                    type="button"
-                    onClick={() => setCategory(catKey)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all flex items-center gap-1.5 ${
-                      isSelected
-                        ? `${cat.bgLight} ring-2 ring-purple-500 shadow-sm font-bold`
-                        : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
-                    }`}
-                  >
-                    <span 
-                      className="w-2 h-2 rounded-full" 
-                      style={{ backgroundColor: cat.color }} 
-                    />
-                    <span>{cat.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* 5. RICORRENZA, PRIORITÀ & PROMEMORIA */}
+          {/* 4. RICORRENZA, PRIORITÀ & PROMEMORIA */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
@@ -372,7 +337,7 @@ export const ActivityModal: React.FC<ActivityModalProps> = ({
             </div>
           </div>
 
-          {/* 6. SOTTO-TASK / CHECKLIST */}
+          {/* 5. SOTTO-TASK / CHECKLIST */}
           <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
               Sotto-task & Checklist (opzionale)

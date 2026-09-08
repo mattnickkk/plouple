@@ -1,13 +1,11 @@
 import React, { useMemo } from 'react';
 import type { Activity } from '../types';
-import { CATEGORIES } from '../utils/constants';
 import { 
   Trophy, 
   CheckCircle2, 
   Flame, 
   Heart, 
-  TrendingUp, 
-  PieChart 
+  TrendingUp 
 } from 'lucide-react';
 import { parseISO, isThisWeek, isThisMonth } from 'date-fns';
 
@@ -45,12 +43,7 @@ export const StatsView: React.FC<StatsViewProps> = ({ activities }) => {
     const monthCompletedAlessia = thisMonthActs.filter(a => a.assignee === 'alessia' && a.status === 'completed').length;
     const monthCompletedBoth = thisMonthActs.filter(a => a.assignee === 'both' && a.status === 'completed').length;
 
-    const categoryCount: Record<string, number> = {};
-    activities.forEach(a => {
-      categoryCount[a.category] = (categoryCount[a.category] || 0) + 1;
-    });
 
-    const sortedCategories = Object.entries(categoryCount).sort((a, b) => b[1] - a[1]);
 
     return {
       total,
@@ -70,7 +63,6 @@ export const StatsView: React.FC<StatsViewProps> = ({ activities }) => {
         alessia: monthCompletedAlessia,
         both: monthCompletedBoth,
       },
-      categories: sortedCategories,
     };
   }, [activities]);
 
@@ -238,39 +230,6 @@ export const StatsView: React.FC<StatsViewProps> = ({ activities }) => {
               </div>
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* Ripartizione Categorie */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-card">
-        <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2 mb-4">
-          <PieChart className="w-5 h-5 text-purple-600" />
-          Ripartizione Attività per Categoria
-        </h3>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-          {computedStats.categories.map(([catKey, count]) => {
-            const cat = CATEGORIES[catKey as keyof typeof CATEGORIES] || CATEGORIES.other;
-            return (
-              <div 
-                key={catKey}
-                className="p-3 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 flex items-center justify-between"
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  <span 
-                    className="w-2.5 h-2.5 rounded-full flex-shrink-0" 
-                    style={{ backgroundColor: cat.color }} 
-                  />
-                  <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 truncate">
-                    {cat.label}
-                  </span>
-                </div>
-                <span className="text-xs font-extrabold text-slate-900 dark:text-white bg-white dark:bg-slate-700 px-2 py-0.5 rounded-md shadow-xs ml-1">
-                  {count}
-                </span>
-              </div>
-            );
-          })}
         </div>
       </div>
     </div>

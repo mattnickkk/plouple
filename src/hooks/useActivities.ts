@@ -1,12 +1,11 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import type { Activity, Assignee, ActivityCategory, ActivityStatus } from '../types';
+import type { Activity, Assignee, ActivityStatus } from '../types';
 import { storageService } from '../services/storageService';
 import confetti from 'canvas-confetti';
 
 export interface ActivityFilterOptions {
   searchQuery?: string;
   assignee?: Assignee | 'all';
-  category?: ActivityCategory | 'all';
   status?: ActivityStatus | 'all';
   startDate?: string;
   endDate?: string;
@@ -17,7 +16,6 @@ export function useActivities() {
   const [filters, setFilters] = useState<ActivityFilterOptions>({
     searchQuery: '',
     assignee: 'all',
-    category: 'all',
     status: 'all',
   });
 
@@ -97,9 +95,7 @@ export function useActivities() {
       if (filters.assignee && filters.assignee !== 'all' && act.assignee !== filters.assignee) {
         return false;
       }
-      if (filters.category && filters.category !== 'all' && act.category !== filters.category) {
-        return false;
-      }
+
       if (filters.status && filters.status !== 'all' && act.status !== filters.status) {
         return false;
       }
