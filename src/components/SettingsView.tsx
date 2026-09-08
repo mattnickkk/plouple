@@ -114,7 +114,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   };
 
   const handleReset = () => {
-    if (confirm('Sei sicuro di voler resettare l\'app con i dati dimostrativi di fabbrica? I dati attuali non salvati andranno persi.')) {
+    if (confirm('Sei sicuro di voler svuotare tutti gli impegni salvati? Questa operazione non può essere annullata.')) {
       storageService.resetToDefault();
       window.location.reload();
     }
@@ -338,15 +338,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
         <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <div>
-            <p className="text-xs font-bold text-rose-600 dark:text-rose-400">Ripristina Dati Iniziali</p>
-            <p className="text-[11px] text-slate-400">Torna agli impegni demo iniziali di Mattia e Alessia</p>
+            <p className="text-xs font-bold text-rose-600 dark:text-rose-400">Svuota Dati Locali</p>
+            <p className="text-[11px] text-slate-400">Cancella gli impegni salvati in memoria sul dispositivo</p>
           </div>
           <button
             onClick={handleReset}
             className="px-3 py-1.5 rounded-xl border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-xs font-bold flex items-center gap-1.5 transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            Reset
+            Svuota
           </button>
         </div>
       </div>

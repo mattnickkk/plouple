@@ -2,6 +2,9 @@ import { initializeApp, getApps } from 'firebase/app';
 import type { FirebaseApp } from 'firebase/app';
 import { 
   getFirestore, 
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
   collection, 
   doc, 
   setDoc, 
@@ -26,6 +29,7 @@ class FirebaseService {
   private app: FirebaseApp | null = null;
   private db: Firestore | null = null;
   private unsubscribeSnapshot: Unsubscribe | null = null;
+  private unsubscribeSettingsSnapshot: Unsubscribe | null = null;
   private syncStatus: SyncStatus = 'offline';
   private statusListeners: Array<(status: SyncStatus) => void> = [];
 
@@ -41,7 +45,17 @@ class FirebaseService {
         this.app = getApps()[0];
       }
 
-      this.db = getFirestore(this.app);
+      // Abilita la persistenza offline in IndexedDB multi-tab per garantire che
+      // i dati reali non vadano mai persi anche dopo push del codice o riavvii del browser
+      try {
+        this.db = initializeFirestore(this.app, {
+          localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+        });
+      } catch {
+        // Fallback su getFirestore se già inizializzato o se IndexedDB non è supportato
+        this.db = getFirestore(this.app);
+      }
+
       this.setStatus('syncing');
       return true;
     } catch (err) {
@@ -164,10 +178,65 @@ class FirebaseService {
     }
   }
 
+  public subscribeToCoupleSettings(
+    coupleCode: string,
+    onSettingsUpdate: (data: { coupleName?: string; partner1Name?: string; partner2Name?: string }) => void
+  ): boolean {
+    if (!this.db) return false;
+    try {
+      if (this.unsubscribeSettingsSnapshot) {
+        this.unsubscribeSettingsSnapshot();
+      }
+
+      const docRef = doc(this.db, 'couples', coupleCode);
+      this.unsubscribeSettingsSnapshot = onSnapshot(docRef, (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          onSettingsUpdate({
+            coupleName: data.coupleName,
+            partner1Name: data.partner1Name,
+            partner2Name: data.partner2Name,
+          });
+        }
+      }, (err) => {
+        console.warn('Errore listener Firestore impostazioni di coppia:', err);
+      });
+
+      return true;
+    } catch (e) {
+      console.warn('Errore subscribe couple settings:', e);
+      return false;
+    }
+  }
+
+  public async syncCoupleSettings(
+    coupleCode: string,
+    settingsData: { coupleName?: string; partner1Name?: string; partner2Name?: string }
+  ): Promise<boolean> {
+    if (!this.db) return false;
+    try {
+      const docRef = doc(this.db, 'couples', coupleCode);
+      const cleanData = sanitizeForFirestore({
+        ...settingsData,
+        coupleCode,
+        updatedAt: new Date().toISOString(),
+      });
+      await setDoc(docRef, cleanData, { merge: true });
+      return true;
+    } catch (e) {
+      console.warn('Errore salvataggio impostazioni di coppia su Firestore:', e);
+      return false;
+    }
+  }
+
   public disconnect(): void {
     if (this.unsubscribeSnapshot) {
       this.unsubscribeSnapshot();
       this.unsubscribeSnapshot = null;
+    }
+    if (this.unsubscribeSettingsSnapshot) {
+      this.unsubscribeSettingsSnapshot();
+      this.unsubscribeSettingsSnapshot = null;
     }
     this.setStatus('offline');
   }
