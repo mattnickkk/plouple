@@ -13,7 +13,7 @@ import {
   onSnapshot 
 } from 'firebase/firestore';
 import type { Firestore, Unsubscribe } from 'firebase/firestore';
-import type { Activity } from '../types';
+import type { Activity, DailyTodo } from '../types';
 
 export type SyncStatus = 'connected' | 'syncing' | 'offline' | 'error';
 
@@ -30,6 +30,7 @@ class FirebaseService {
   private db: Firestore | null = null;
   private unsubscribeSnapshot: Unsubscribe | null = null;
   private unsubscribeSettingsSnapshot: Unsubscribe | null = null;
+  private unsubscribeTodosSnapshot: Unsubscribe | null = null;
   private syncStatus: SyncStatus = 'offline';
   private statusListeners: Array<(status: SyncStatus) => void> = [];
 
@@ -229,6 +230,62 @@ class FirebaseService {
     }
   }
 
+  public subscribeToCoupleTodos(
+    coupleCode: string,
+    onTodosUpdate: (todos: DailyTodo[]) => void
+  ): boolean {
+    if (!this.db) {
+      return false;
+    }
+
+    try {
+      if (this.unsubscribeTodosSnapshot) {
+        this.unsubscribeTodosSnapshot();
+      }
+
+      const todosCol = collection(this.db, 'couples', coupleCode, 'todos');
+      this.unsubscribeTodosSnapshot = onSnapshot(todosCol, (snapshot) => {
+        const todos: DailyTodo[] = [];
+        snapshot.forEach((d) => {
+          todos.push(d.data() as DailyTodo);
+        });
+        onTodosUpdate(todos);
+      }, (err) => {
+        console.error('Errore listener Firestore todos:', err);
+      });
+
+      return true;
+    } catch (e) {
+      console.error('Errore subscribe Firestore todos:', e);
+      return false;
+    }
+  }
+
+  public async syncTodo(coupleCode: string, todo: DailyTodo): Promise<boolean> {
+    if (!this.db) return false;
+    try {
+      const docRef = doc(this.db, 'couples', coupleCode, 'todos', todo.id);
+      const cleanData = sanitizeForFirestore(todo);
+      await setDoc(docRef, cleanData);
+      return true;
+    } catch (e) {
+      console.error('Errore salvataggio Todo Firebase:', e);
+      return false;
+    }
+  }
+
+  public async removeTodo(coupleCode: string, todoId: string): Promise<boolean> {
+    if (!this.db) return false;
+    try {
+      const docRef = doc(this.db, 'couples', coupleCode, 'todos', todoId);
+      await deleteDoc(docRef);
+      return true;
+    } catch (e) {
+      console.error('Errore eliminazione Todo Firebase:', e);
+      return false;
+    }
+  }
+
   public disconnect(): void {
     if (this.unsubscribeSnapshot) {
       this.unsubscribeSnapshot();
@@ -237,6 +294,10 @@ class FirebaseService {
     if (this.unsubscribeSettingsSnapshot) {
       this.unsubscribeSettingsSnapshot();
       this.unsubscribeSettingsSnapshot = null;
+    }
+    if (this.unsubscribeTodosSnapshot) {
+      this.unsubscribeTodosSnapshot();
+      this.unsubscribeTodosSnapshot = null;
     }
     this.setStatus('offline');
   }

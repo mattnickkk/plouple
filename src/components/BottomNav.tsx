@@ -3,7 +3,7 @@ import type { ViewTab } from '../types';
 import { 
   Home, 
   CalendarDays, 
-  BarChart3, 
+  ListTodo, 
   Settings, 
   Plus 
 } from 'lucide-react';
@@ -22,7 +22,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   const tabs = [
     { id: 'home' as ViewTab, label: 'Home', icon: Home },
     { id: 'calendar' as ViewTab, label: 'Calendario', icon: CalendarDays },
-    { id: 'stats' as ViewTab, label: 'Statistiche', icon: BarChart3 },
+    { id: 'todos' as ViewTab, label: 'To Do', icon: ListTodo },
     { id: 'settings' as ViewTab, label: 'Impostazioni', icon: Settings },
   ];
 

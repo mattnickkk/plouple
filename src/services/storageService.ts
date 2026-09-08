@@ -1,4 +1,4 @@
-import type { Activity, CoupleSettings } from '../types';
+import type { Activity, CoupleSettings, DailyTodo, Assignee } from '../types';
 import { INITIAL_SETTINGS } from '../utils/initialData';
 import { firebaseService } from './firebaseService';
 import { DEFAULT_FIREBASE_CONFIG } from './firebaseConfig';
@@ -9,6 +9,7 @@ export function isLegacyMockId(id: string): boolean {
 
 const ACTIVITIES_STORAGE_KEY = 'plouple_activities_v1';
 const SETTINGS_STORAGE_KEY = 'plouple_settings_v1';
+const TODOS_STORAGE_KEY = 'plouple_todos_v1';
 
 export class StorageService {
   private static instance: StorageService;
@@ -175,6 +176,108 @@ export class StorageService {
     await this.saveActivity(updatedAct);
   }
 
+  // --- GESTIONE TO-DO GIORNALIERI (TASK MINORI) ---
+
+  public getTodos(): DailyTodo[] {
+    try {
+      const stored = localStorage.getItem(TODOS_STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) {
+          return parsed;
+        }
+      }
+    } catch (e) {
+      console.error('Errore lettura todos:', e);
+    }
+    return [];
+  }
+
+  private saveTodosLocally(todos: DailyTodo[]): void {
+    try {
+      localStorage.setItem(TODOS_STORAGE_KEY, JSON.stringify(todos));
+      this.notify();
+    } catch (e) {
+      console.error('Errore scrittura todos:', e);
+    }
+  }
+
+  public async saveTodo(todo: DailyTodo): Promise<void> {
+    const todos = this.getTodos();
+    const index = todos.findIndex(t => t.id === todo.id);
+    let updated: DailyTodo[];
+    if (index >= 0) {
+      updated = [...todos];
+      updated[index] = todo;
+    } else {
+      updated = [todo, ...todos];
+    }
+    this.saveTodosLocally(updated);
+
+    if (firebaseService.isConfigured()) {
+      const coupleCode = this.getEffectiveCoupleCode();
+      if (coupleCode) {
+        firebaseService.syncTodo(coupleCode, todo);
+      }
+    }
+  }
+
+  public async toggleTodo(id: string): Promise<DailyTodo | null> {
+    const todos = this.getTodos();
+    const index = todos.findIndex(t => t.id === id);
+    if (index === -1) return null;
+
+    const current = todos[index];
+    const completed = !current.completed;
+    const updatedTodo: DailyTodo = {
+      ...current,
+      completed,
+      completedAt: completed ? new Date().toISOString() : undefined,
+    };
+
+    const updated = [...todos];
+    updated[index] = updatedTodo;
+    this.saveTodosLocally(updated);
+
+    if (firebaseService.isConfigured()) {
+      const coupleCode = this.getEffectiveCoupleCode();
+      if (coupleCode) {
+        firebaseService.syncTodo(coupleCode, updatedTodo);
+      }
+    }
+
+    return updatedTodo;
+  }
+
+  public async deleteTodo(id: string): Promise<void> {
+    const todos = this.getTodos();
+    const updated = todos.filter(t => t.id !== id);
+    this.saveTodosLocally(updated);
+
+    if (firebaseService.isConfigured()) {
+      const coupleCode = this.getEffectiveCoupleCode();
+      if (coupleCode) {
+        firebaseService.removeTodo(coupleCode, id);
+      }
+    }
+  }
+
+  public async clearCompletedTodos(assignee?: Assignee): Promise<void> {
+    const todos = this.getTodos();
+    const toRemove = todos.filter(t => t.completed && (!assignee || t.assignee === assignee));
+    const remaining = todos.filter(t => !t.completed || (assignee && t.assignee !== assignee));
+    this.saveTodosLocally(remaining);
+
+    if (firebaseService.isConfigured()) {
+      const coupleCode = this.getEffectiveCoupleCode();
+      if (coupleCode) {
+        for (const t of toRemove) {
+          firebaseService.removeTodo(coupleCode, t.id);
+        }
+      }
+    }
+  }
+
   public async forceCloudSync(): Promise<boolean> {
     const effectiveCode = this.getEffectiveCoupleCode();
     if (!firebaseService.isConfigured() || !effectiveCode) return false;
@@ -188,6 +291,7 @@ export class StorageService {
       exportedAt: new Date().toISOString(),
       settings: this.getSettings(),
       activities: this.getActivities(),
+      todos: this.getTodos(),
     };
     return JSON.stringify(data, null, 2);
   }
@@ -198,6 +302,9 @@ export class StorageService {
       if (Array.isArray(data.activities)) {
         const cleanActs = data.activities.filter((a: Activity) => a && a.id && !isLegacyMockId(a.id));
         this.saveActivitiesLocally(cleanActs);
+        if (Array.isArray(data.todos)) {
+          this.saveTodosLocally(data.todos);
+        }
         if (data.settings) {
           this.saveSettings({ ...this.getSettings(), ...data.settings });
         }
@@ -214,7 +321,9 @@ export class StorageService {
   public resetToDefault(): void {
     localStorage.removeItem(ACTIVITIES_STORAGE_KEY);
     localStorage.removeItem(SETTINGS_STORAGE_KEY);
+    localStorage.removeItem(TODOS_STORAGE_KEY);
     this.saveActivitiesLocally([]);
+    this.saveTodosLocally([]);
     this.saveSettings(INITIAL_SETTINGS);
     this.forceCloudSync();
   }
@@ -303,6 +412,11 @@ export class StorageService {
             const cleanRemote = remoteActivities.filter(a => a && a.id && !isLegacyMockId(a.id));
             this.saveActivitiesLocally(cleanRemote);
           }
+        });
+
+        // 3. Sincronizzazione to-do giornalieri (commissioni minori di coppia)
+        firebaseService.subscribeToCoupleTodos(coupleCodeToUse, (remoteTodos) => {
+          this.saveTodosLocally(remoteTodos || []);
         });
       }
     }

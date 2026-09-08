@@ -68,5 +68,15 @@ export interface CoupleSettings {
   };
 }
 
-export type ViewTab = 'home' | 'calendar' | 'stats' | 'settings';
+export interface DailyTodo {
+  id: string;
+  text: string;
+  assignee: Assignee;
+  completed: boolean;
+  date: string; // Formato YYYY-MM-DD
+  createdAt: string;
+  completedAt?: string;
+}
+
+export type ViewTab = 'home' | 'calendar' | 'todos' | 'settings' | 'stats';
 export type CalendarMode = 'month' | 'week' | 'day';

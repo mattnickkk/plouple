@@ -7,7 +7,7 @@ import { Navbar } from './components/Navbar';
 import { BottomNav } from './components/BottomNav';
 import { HomeSections } from './components/HomeSections';
 import { CalendarView } from './components/CalendarView';
-import { StatsView } from './components/StatsView';
+import { DailyTodosView } from './components/DailyTodosView';
 import { SettingsView } from './components/SettingsView';
 import { ActivityModal } from './components/ActivityModal';
 import { FiltersModal } from './components/FiltersModal';
@@ -200,9 +200,9 @@ export function App() {
               />
             )}
 
-            {/* 3. STATISTICHE DI COPPIA */}
-            {currentTab === 'stats' && (
-              <StatsView activities={activities} />
+            {/* 3. TO DO GIORNALIERA */}
+            {(currentTab === 'todos' || currentTab === 'stats') && (
+              <DailyTodosView settings={settings} />
             )}
 
             {/* 4. IMPOSTAZIONI, CODICE E SYNC */}
